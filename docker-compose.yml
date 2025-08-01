@@ -1,0 +1,52 @@
+version: '3.5'
+
+services:
+  
+  notification:
+    build: .
+    command: python manage.py runserver 0.0.0.0:8004
+    # command: celery -A notification_service notification --loglevel=info
+    volumes:
+      - .:/app
+    ports:
+      - "8004:8004"
+    depends_on:
+      - db
+      - rabbitmq
+    environment:
+      - DATABASE_URL=postgres://django:django@db:5432/django
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5673:5672"
+      - "15673:15672"
+
+  db:
+    image:  postgres:alpine
+    environment:
+      - POSTGRES_DB=django
+      - POSTGRES_USER=django
+      - POSTGRES_PASSWORD=django
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+
+  consumer:
+    build: .
+    command: python manage.py consume_notifications
+    depends_on:
+      - rabbitmq
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5673
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+
+volumes:
+  postgres_data:
+
+
+networks:
+  default:
+    external: true
+    name: chat

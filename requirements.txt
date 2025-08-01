@@ -1,0 +1,9 @@
+Django
+django-allauth
+djangorestframework-simplejwt
+djangorestframework
+djangorestframework-api-key
+celery
+gunicorn==23.0.0 
+psycopg2-binary
+pika
